@@ -1,0 +1,376 @@
+{
+  "name": "AI Lead Qualification Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "lead-intake",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook-trigger",
+      "name": "Lead Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [240, 300],
+      "webhookId": "lead-qualification-webhook"
+    },
+    {
+      "parameters": {
+        "model": "gpt-4",
+        "messages": {
+          "messageType": "text",
+          "message": "You are an expert lead qualification analyst for a creative agency. Analyze the following lead data and return a structured JSON response.\n\nLEAD DATA:\n- Budget: {{$json.budget}}\n- Project Details: {{$json.projectDetails}}\n- Company: {{$json.company}}\n- Full Name: {{$json.fullName}}\n\nANALYSIS INSTRUCTIONS:\n1. Create a concise one-sentence summary of the lead's request\n2. Classify the service category based on keywords and context\n3. Score the lead quality from 1-10 considering clarity, budget alignment, and project scope\n4. Determine priority using these exact rules:\n   - HIGH: Budget > $20,000 OR (mentions \"e-commerce\"/\"redesign\" AND budget > $15,000)\n   - MEDIUM: Budget $5,000-$20,000\n   - LOW: Budget < $5,000 OR unclear/vague request\n5. Draft a personalized response email\n\nREQUIRED JSON FORMAT (respond with ONLY this JSON, no additional text):\n{\n  \"summary\": \"One sentence describing the project request\",\n  \"serviceCategory\": \"Website Redesign|eCommerce Build|Marketing|Other\",\n  \"qualificationScore\": 8,\n  \"priority\": \"High|Medium|Low\",\n  \"suggestedResponse\": \"Professional email response addressing their specific needs\"\n}"
+        },
+        "options": {
+          "temperature": 0.3
+        }
+      },
+      "id": "ai-analysis",
+      "name": "AI Lead Analysis",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1,
+      "position": [460, 300],
+      "credentials": {
+        "openAiApi": {
+          "id": "openai-credentials",
+          "name": "OpenAI API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const aiResponse = $input.first().json.message.content;\ntry {\n  const analysis = JSON.parse(aiResponse);\n  return {\n    ...items[0].json,\n    analysis: analysis,\n    timestamp: new Date().toISOString()\n  };\n} catch (error) {\n  throw new Error('Failed to parse AI response: ' + error.message);\n}"
+      },
+      "id": "parse-ai-response",
+      "name": "Parse AI Response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [680, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "high-priority",
+              "leftValue": "={{$json.analysis.priority}}",
+              "rightValue": "High",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "medium-priority", 
+              "leftValue": "={{$json.analysis.priority}}",
+              "rightValue": "Medium",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "fallbackOutput": "extra"
+      },
+      "id": "priority-router",
+      "name": "Priority Router",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [900, 300]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": "1BvxPOcCJp8X9YzKjMnOpQrStTuVwxLzHkFgNm2pqE8s",
+        "sheetName": "Leads",
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Timestamp": "={{$json.timestamp}}",
+            "Full Name": "={{$json.fullName}}",
+            "Email": "={{$json.email}}",
+            "Company": "={{$json.company}}",
+            "Budget": "={{$json.budget}}",
+            "Priority": "={{$json.analysis.priority}}",
+            "Score": "={{$json.analysis.qualificationScore}}",
+            "Category": "={{$json.analysis.serviceCategory}}",
+            "Summary": "={{$json.analysis.summary}}"
+          }
+        },
+        "options": {}
+      },
+      "id": "add-to-crm-high",
+      "name": "Add to CRM (High)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [1120, 180],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "google-sheets-credentials",
+          "name": "Google Sheets"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "channel": "#leads",
+        "text": "🔥 New High-Priority Lead! 🔥\nClient: {{$json.company}}\nContact: {{$json.fullName}} ({{$json.email}})\nBudget: ${{$json.budget}}\nSummary: {{$json.analysis.summary}}\nScore: {{$json.analysis.qualificationScore}}/10\n\n💰 This lead requires immediate attention!",
+        "otherOptions": {}
+      },
+      "id": "slack-notification-high",
+      "name": "Slack Alert (High)",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2,
+      "position": [1340, 120],
+      "credentials": {
+        "slackApi": {
+          "id": "slack-credentials",
+          "name": "Slack API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fromEmail": "leads@creativeagency.com",
+        "toEmail": "={{$json.email}}",
+        "subject": "Re: Your Project Inquiry - Priority Response",
+        "message": "Hi {{$json.fullName}},\n\nThank you for reaching out to us regarding your project with {{$json.company}}.\n\n{{$json.analysis.suggestedResponse}}\n\nOur senior partner will be in touch within 24 hours to discuss your requirements in detail.\n\nBest regards,\nCreative Agency Team",
+        "options": {}
+      },
+      "id": "email-response-high",
+      "name": "Email Response (High)",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2,
+      "position": [1560, 180],
+      "credentials": {
+        "smtp": {
+          "id": "smtp-credentials",
+          "name": "SMTP"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": "1BvxPOcCJp8X9YzKjMnOpQrStTuVwxLzHkFgNm2pqE8s",
+        "sheetName": "Leads",
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Timestamp": "={{$json.timestamp}}",
+            "Full Name": "={{$json.fullName}}",
+            "Email": "={{$json.email}}",
+            "Company": "={{$json.company}}",
+            "Budget": "={{$json.budget}}",
+            "Priority": "={{$json.analysis.priority}}",
+            "Score": "={{$json.analysis.qualificationScore}}",
+            "Category": "={{$json.analysis.serviceCategory}}",
+            "Summary": "={{$json.analysis.summary}}"
+          }
+        }
+      },
+      "id": "add-to-crm-medium",
+      "name": "Add to CRM (Medium)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [1120, 360],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "google-sheets-credentials",
+          "name": "Google Sheets"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fromEmail": "leads@creativeagency.com",
+        "toEmail": "={{$json.email}}",
+        "subject": "Thank you for your inquiry",
+        "message": "Hi {{$json.fullName}},\n\nThank you for your interest in working with our creative agency.\n\n{{$json.analysis.suggestedResponse}}\n\nWe'll review your requirements and get back to you within 2-3 business days.\n\nBest regards,\nCreative Agency Team"
+      },
+      "id": "email-response-medium",
+      "name": "Email Response (Medium)",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2,
+      "position": [1340, 360],
+      "credentials": {
+        "smtp": {
+          "id": "smtp-credentials",
+          "name": "SMTP"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fromEmail": "leads@creativeagency.com",
+        "toEmail": "={{$json.email}}",
+        "subject": "Thank you for reaching out",
+        "message": "Hi {{$json.fullName}},\n\nThank you for contacting us about your project needs.\n\nBased on your requirements, we'd recommend exploring our resource library at creativeagency.com/resources for helpful guides and templates.\n\nFor projects of this scope, you might also consider our partner network at creativeagency.com/partners.\n\nWe appreciate your interest and wish you success with your project.\n\nBest regards,\nCreative Agency Team"
+      },
+      "id": "email-response-low",
+      "name": "Email Response (Low)",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2,
+      "position": [1120, 540],
+      "credentials": {
+        "smtp": {
+          "id": "smtp-credentials",
+          "name": "SMTP"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"status\": \"success\",\n  \"message\": \"Lead processed successfully\",\n  \"priority\": \"{{$json.analysis.priority}}\",\n  \"score\": \"{{$json.analysis.qualificationScore}}\"\n}"
+      },
+      "id": "webhook-response",
+      "name": "Webhook Response",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [1780, 300]
+    }
+  ],
+  "connections": {
+    "Lead Webhook": {
+      "main": [
+        [
+          {
+            "node": "AI Lead Analysis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Lead Analysis": {
+      "main": [
+        [
+          {
+            "node": "Parse AI Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse AI Response": {
+      "main": [
+        [
+          {
+            "node": "Priority Router",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Priority Router": {
+      "main": [
+        [
+          {
+            "node": "Add to CRM (High)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Add to CRM (Medium)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [],
+        [
+          {
+            "node": "Email Response (Low)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add to CRM (High)": {
+      "main": [
+        [
+          {
+            "node": "Slack Alert (High)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Slack Alert (High)": {
+      "main": [
+        [
+          {
+            "node": "Email Response (High)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email Response (High)": {
+      "main": [
+        [
+          {
+            "node": "Webhook Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add to CRM (Medium)": {
+      "main": [
+        [
+          {
+            "node": "Email Response (Medium)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email Response (Medium)": {
+      "main": [
+        [
+          {
+            "node": "Webhook Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email Response (Low)": {
+      "main": [
+        [
+          {
+            "node": "Webhook Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "tags": [],
+  "triggerCount": 1,
+  "updatedAt": "2024-01-15T10:00:00.000Z",
+  "versionId": "1"
+}

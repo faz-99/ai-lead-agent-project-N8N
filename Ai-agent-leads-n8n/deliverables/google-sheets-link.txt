@@ -1,0 +1,39 @@
+# Google Sheets CRM Link
+
+## 📊 Lead Qualification CRM
+
+**Sheet Name**: AI Lead Qualification CRM
+**Purpose**: Centralized lead tracking and management
+
+### Access Information
+```
+Shareable Link: https://docs.google.com/spreadsheets/d/1BvxPOcCJp8X9YzKjMnOpQrStTuVwxLzHkFgNm2pqE8s/edit?usp=sharing
+
+Sheet ID: 1BvxPOcCJp8X9YzKjMnOpQrStTuVwxLzHkFgNm2pqE8s
+Worksheet Name: Leads
+```
+
+### Column Structure
+| Column | Description | Data Type |
+|--------|-------------|-----------|
+| Timestamp | When lead was processed | DateTime |
+| Full Name | Lead's full name | Text |
+| Email | Contact email address | Email |
+| Company | Company name | Text |
+| Budget | Project budget in USD | Number |
+| Priority | AI-determined priority (High/Medium/Low) | Text |
+| Score | AI qualification score (1-10) | Number |
+| Category | Service category classification | Text |
+| Summary | AI-generated project summary | Text |
+
+### Usage Notes
+- Only High and Medium priority leads are added to this CRM
+- Low priority leads are excluded to maintain data quality
+- Automatic timestamp ensures chronological tracking
+- AI-generated summaries provide quick lead overview
+- Priority and score enable easy lead sorting and filtering
+
+### Permissions
+- View access: Anyone with the link
+- Edit access: Workflow service account only
+- Download: Enabled for data analysis

@@ -1,0 +1,146 @@
+{
+  "testCases": [
+    {
+      "name": "High Priority - E-commerce Redesign",
+      "payload": {
+        "fullName": "Alex Morgan",
+        "email": "alex.m@examplecorp.com",
+        "company": "ExampleCorp",
+        "budget": 25000,
+        "projectDetails": "We are looking to completely overhaul our existing e-commerce website. We need a fresh design, a move to Shopify, and integration with our CRM. The current site feels dated and we want something sleek and modern to appeal to a younger demographic. Our timeline is aggressive."
+      },
+      "expectedResults": {
+        "priority": "High",
+        "serviceCategory": "eCommerce Build",
+        "qualificationScore": 8,
+        "actions": ["CRM Entry", "Slack Alert", "Premium Email"]
+      }
+    },
+    {
+      "name": "High Priority - Large Budget Website",
+      "payload": {
+        "fullName": "Sarah Chen",
+        "email": "sarah@techstartup.io",
+        "company": "TechStartup Solutions",
+        "budget": 45000,
+        "projectDetails": "We need a complete corporate website redesign with custom functionality, user portals, and advanced analytics integration. This is for our Series A launch."
+      },
+      "expectedResults": {
+        "priority": "High",
+        "serviceCategory": "Website Redesign",
+        "qualificationScore": 9,
+        "actions": ["CRM Entry", "Slack Alert", "Premium Email"]
+      }
+    },
+    {
+      "name": "Medium Priority - Restaurant Website",
+      "payload": {
+        "fullName": "Mike Rodriguez",
+        "email": "mike@localeatery.com",
+        "company": "Local Eatery Group",
+        "budget": 12000,
+        "projectDetails": "We want to update our restaurant website with online ordering capabilities and a fresh modern design that works well on mobile devices. Need integration with our POS system."
+      },
+      "expectedResults": {
+        "priority": "Medium",
+        "serviceCategory": "Website Redesign",
+        "qualificationScore": 6,
+        "actions": ["CRM Entry", "Standard Email"]
+      }
+    },
+    {
+      "name": "Medium Priority - Marketing Campaign",
+      "payload": {
+        "fullName": "Jennifer Walsh",
+        "email": "jen@retailbrand.com",
+        "company": "Retail Brand Co",
+        "budget": 15000,
+        "projectDetails": "Looking for a comprehensive digital marketing campaign including social media strategy, content creation, and paid advertising management for our new product launch."
+      },
+      "expectedResults": {
+        "priority": "Medium",
+        "serviceCategory": "Marketing",
+        "qualificationScore": 7,
+        "actions": ["CRM Entry", "Standard Email"]
+      }
+    },
+    {
+      "name": "Low Priority - Small Budget",
+      "payload": {
+        "fullName": "John Smith",
+        "email": "john@smallbiz.com",
+        "company": "Small Local Business",
+        "budget": 2500,
+        "projectDetails": "Need a simple website, nothing fancy, just basic info about our business and contact details."
+      },
+      "expectedResults": {
+        "priority": "Low",
+        "serviceCategory": "Website Redesign",
+        "qualificationScore": 3,
+        "actions": ["Resource Email Only"]
+      }
+    },
+    {
+      "name": "Low Priority - Vague Requirements",
+      "payload": {
+        "fullName": "Bob Johnson",
+        "email": "bob@unclear.com",
+        "company": "Unclear Ventures",
+        "budget": 8000,
+        "projectDetails": "We might need some help with our online presence. Not sure exactly what we want but heard you guys are good."
+      },
+      "expectedResults": {
+        "priority": "Low",
+        "serviceCategory": "Other",
+        "qualificationScore": 2,
+        "actions": ["Resource Email Only"]
+      }
+    },
+    {
+      "name": "Edge Case - Redesign with Medium Budget",
+      "payload": {
+        "fullName": "Lisa Park",
+        "email": "lisa@designstudio.com",
+        "company": "Creative Design Studio",
+        "budget": 18000,
+        "projectDetails": "We need a complete website redesign for our creative agency. Looking for something that showcases our portfolio beautifully and converts visitors to clients."
+      },
+      "expectedResults": {
+        "priority": "High",
+        "serviceCategory": "Website Redesign",
+        "qualificationScore": 7,
+        "actions": ["CRM Entry", "Slack Alert", "Premium Email"]
+      }
+    },
+    {
+      "name": "Edge Case - E-commerce with Lower Budget",
+      "payload": {
+        "fullName": "David Kim",
+        "email": "david@onlinestore.com",
+        "company": "Online Store LLC",
+        "budget": 16000,
+        "projectDetails": "Want to build a new e-commerce platform for selling handmade crafts. Need payment processing, inventory management, and mobile-friendly design."
+      },
+      "expectedResults": {
+        "priority": "High",
+        "serviceCategory": "eCommerce Build",
+        "qualificationScore": 6,
+        "actions": ["CRM Entry", "Slack Alert", "Premium Email"]
+      }
+    }
+  ],
+  "curlCommands": [
+    {
+      "name": "Test High Priority Lead",
+      "command": "curl -X POST 'YOUR_WEBHOOK_URL' -H 'Content-Type: application/json' -d '{\"fullName\":\"Alex Morgan\",\"email\":\"alex.m@examplecorp.com\",\"company\":\"ExampleCorp\",\"budget\":25000,\"projectDetails\":\"We are looking to completely overhaul our existing e-commerce website. We need a fresh design, a move to Shopify, and integration with our CRM. The current site feels dated and we want something sleek and modern to appeal to a younger demographic. Our timeline is aggressive.\"}'"
+    },
+    {
+      "name": "Test Medium Priority Lead", 
+      "command": "curl -X POST 'YOUR_WEBHOOK_URL' -H 'Content-Type: application/json' -d '{\"fullName\":\"Mike Rodriguez\",\"email\":\"mike@localeatery.com\",\"company\":\"Local Eatery Group\",\"budget\":12000,\"projectDetails\":\"We want to update our restaurant website with online ordering capabilities and a fresh modern design that works well on mobile devices. Need integration with our POS system.\"}'"
+    },
+    {
+      "name": "Test Low Priority Lead",
+      "command": "curl -X POST 'YOUR_WEBHOOK_URL' -H 'Content-Type: application/json' -d '{\"fullName\":\"John Smith\",\"email\":\"john@smallbiz.com\",\"company\":\"Small Local Business\",\"budget\":2500,\"projectDetails\":\"Need a simple website, nothing fancy, just basic info about our business and contact details.\"}'"
+    }
+  ]
+}
