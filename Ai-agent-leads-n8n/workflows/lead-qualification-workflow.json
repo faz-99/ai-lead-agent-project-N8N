@@ -229,6 +229,56 @@
     },
     {
       "parameters": {
+        "respondWith": "text",
+        "responseBody": "Lead received and processing started"
+      },
+      "id": "webhook-response",
+      "name": "Webhook Response",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [1780, 300]
+    }
+  ],
+  "connections": {
+    "webhook-trigger": {
+      "main": [[{"node": "ai-analysis", "type": "main", "index": 0}]]
+    },
+    "ai-analysis": {
+      "main": [[{"node": "parse-ai-response", "type": "main", "index": 0}]]
+    },
+    "parse-ai-response": {
+      "main": [[{"node": "priority-router", "type": "main", "index": 0}]]
+    },
+    "priority-router": {
+      "main": [
+        [{"node": "add-to-crm-high", "type": "main", "index": 0}],
+        [{"node": "add-to-crm-medium", "type": "main", "index": 0}],
+        [{"node": "email-response-low", "type": "main", "index": 0}]
+      ]
+    },
+    "add-to-crm-high": {
+      "main": [[{"node": "slack-notification-high", "type": "main", "index": 0}]]
+    },
+    "slack-notification-high": {
+      "main": [[{"node": "email-response-high", "type": "main", "index": 0}]]
+    },
+    "email-response-high": {
+      "main": [[{"node": "webhook-response", "type": "main", "index": 0}]]
+    },
+    "add-to-crm-medium": {
+      "main": [[{"node": "email-response-medium", "type": "main", "index": 0}]]
+    },
+    "email-response-medium": {
+      "main": [[{"node": "webhook-response", "type": "main", "index": 0}]]
+    },
+    "email-response-low": {
+      "main": [[{"node": "webhook-response", "type": "main", "index": 0}]]
+    }
+  }
+}
+    },
+    {
+      "parameters": {
         "respondWith": "json",
         "responseBody": "{\n  \"status\": \"success\",\n  \"message\": \"Lead processed successfully\",\n  \"priority\": \"{{$json.analysis.priority}}\",\n  \"score\": \"{{$json.analysis.qualificationScore}}\"\n}"
       },
